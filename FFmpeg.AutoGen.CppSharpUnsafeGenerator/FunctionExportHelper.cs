@@ -15,9 +15,13 @@ internal static class FunctionExportHelper
         foreach (var libraryPath in libraries)
         {
             var libraryFullName = Path.GetFileNameWithoutExtension(libraryPath);
-            var libraryNameParts = libraryFullName.Split('-');
+            var libraryNameParts = libraryFullName.Split('-', 2, StringSplitOptions.RemoveEmptyEntries);
+            if (libraryNameParts.Length < 2 || !int.TryParse(libraryNameParts[1], out var libraryVersion))
+            {
+                continue;
+            }
+
             var libraryName = libraryNameParts[0];
-            var libraryVersion = int.Parse(libraryNameParts[1]);
 
             var exports = GetExports(libraryPath);
             foreach (var export in exports) yield return new FunctionExport { LibraryName = libraryName, LibraryVersion = libraryVersion, Name = export };
